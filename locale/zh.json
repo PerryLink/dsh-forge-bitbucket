@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bitbucket Cloud 变更请求",
+    "description": "通过 Bitbucket REST API 2.0 为 forge 注册表读取 Bitbucket Cloud 拉取请求：状态、提交状态检查、差异、文件与描述。"
+  }
+}

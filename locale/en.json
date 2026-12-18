@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bitbucket Cloud change requests",
+    "description": "Read Bitbucket Cloud pull requests for the forge registry through Bitbucket REST API 2.0: status, commit statuses, diffs, files, and descriptions."
+  }
+}

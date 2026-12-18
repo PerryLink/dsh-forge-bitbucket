@@ -1,0 +1,9 @@
+# Optional overlay for profiles that do NOT already insert the forge registry.
+#
+# Apply this file as an extra patch layer (for example with `dsh --patch`) when
+# the official forge bundle is not enabled. Do not apply it together with a
+# patch that already inserts id `forge` (the official forge bundle does): the
+# Loader rejects duplicate entry ids.
+- insert:
+    - id: forge
+      name: '@deepseek-ai/dsh-experimental-forge'

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bitbucket">
+  <rect width="64" height="64" rx="14" fill="#0052cc"/>
+  <path d="M17 16h30l-4 33H21z" fill="#fff"/>
+  <path d="M24 22h16l-1.6 13H25.6z" fill="#0052cc"/>
+  <path d="M28 26h8l-.8 6h-6.4z" fill="#fff"/>
+</svg>

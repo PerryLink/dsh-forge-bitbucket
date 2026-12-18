@@ -1,0 +1,59 @@
+{
+  "name": "dsh-forge-bitbucket",
+  "version": "0.1.0",
+  "description": "Bitbucket Cloud provider for the DeepSeek Harness experimental forge registry, reading pull requests through the Bitbucket Cloud REST API 2.0.",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "author": "PerryLink",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./provider": "./src/provider.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./cordis.forge-registry.patch.yml": "./cordis.forge-registry.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./src/*": "./src/*"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "src",
+    "locale/*.json",
+    "cordis.patch.yml",
+    "cordis.forge-registry.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.3 <0.4.0",
+    "node": ">=24.9.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PerryLink/dsh-forge-bitbucket.git"
+  },
+  "homepage": "https://github.com/PerryLink/dsh-forge-bitbucket#readme",
+  "bugs": {
+    "url": "https://github.com/PerryLink/dsh-forge-bitbucket/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "forge",
+    "bitbucket",
+    "bitbucket-cloud",
+    "pull-request"
+  ]
+}

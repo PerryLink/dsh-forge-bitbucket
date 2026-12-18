@@ -1,0 +1,18 @@
+# dsh-forge-bitbucket bundle layer.
+#
+# This patch inserts only the Bitbucket provider row. It requires the forge
+# registry (@deepseek-ai/dsh-experimental-forge) to be active, for example
+# through the official forge bundle (which inserts `forge`, `forge-github`,
+# `forge-gitlab`, `forge-session`, and the forge panel) or through the optional
+# overlay in cordis.forge-registry.patch.yml when running without the official
+# bundle.
+#
+# Do not add a second row with id `forge` here: the Loader rejects duplicate
+# ids, so a profile that already enables the official forge bundle would fail
+# to compose.
+- insert:
+    - id: forge-bitbucket
+      name: dsh-forge-bitbucket
+      config:
+        hosts:
+          - bitbucket.org
