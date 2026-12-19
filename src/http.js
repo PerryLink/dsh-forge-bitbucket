@@ -1,7 +1,7 @@
 /** Minimal Bitbucket Cloud REST API 2.0 HTTP client with credential redaction and failure classification. */
 
 /** User-Agent sent with every request. */
-const USER_AGENT = 'dsh-forge-bitbucket/0.1.0'
+const USER_AGENT = 'dsh-forge-bitbucket/0.1.1'
 
 /** Bitbucket Cloud API base when configuration overrides none. */
 export const DEFAULT_API_BASE_URL = 'https://api.bitbucket.org/2.0'

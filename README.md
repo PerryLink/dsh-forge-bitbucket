@@ -1,10 +1,12 @@
 # dsh-forge-bitbucket
 
-> **状态（2026-12-18）**：本地实现与测试完成，`npm test` **58/58 通过**；**未 git push、未打 tag、未 npm publish、未创建 GitHub remote**；npm 上 `dsh-forge-bitbucket` 仍为 **404**。本仓库由 lead 后续创建远端。
+> **状态（2026-12-18，包版本 0.1.1）**：本地实现与测试完成，DSH `0.3.0-rc.4` 兼容/验证轮，`npm test` **58/58 通过**。发布口径：**0.1.1 由 2026-12-18-rc4 发布流程首发到 npm**；首版采用 token bootstrap（有效 `NPM_TOKEN`），后续版本走 OIDC Trusted Publishing（需在 npm 包设置配置 trusted publisher: repo=PerryLink/dsh-forge-bitbucket, workflow=release.yml, environment 空, permission=publish；本仓当前缺 `.github/workflows/release.yml`，后续 OIDC 发布前需先补该 workflow）。2026-12-19 发布前 npm registry 查询为 **404**。
 >
-> DeepSeek Harness **0.3.x** 的 **Bitbucket Cloud** forge provider：**provider 库 + Cordis 插件包装**。契约按 DSH **0.3.0-rc.3** 实现，并已核对 **0.3.0-rc.4** 的 `types.ts` 与 rc.3 完全一致（npm tarball diff 为空）。
+> DeepSeek Harness **0.3.x** 的 **Bitbucket Cloud** forge provider：**provider 库 + Cordis 插件包装**。契约按 DSH **0.3.0-rc.3** 实现，rc.3 → rc.4 的 `types.ts`/`keys.ts` diff 为空，并已在 **0.3.0-rc.4** checkout 上通过真实 `ForgeService` 集成测试。
 >
-> 本文所有“已验证”只指本地 mock 测试、真实 DSH 0.3.0-rc.3 `ForgeService` 集成测试，以及 **匿名只读** Bitbucket 公共 API 探针；**没有使用任何真实 Bitbucket 凭据，也没有在真实账号上执行写操作**（无凭据）。
+> 最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18）。
+>
+> 本文所有“已验证”只指本地 mock 测试、真实 DSH 0.3.0-rc.3 / 0.3.0-rc.4 `ForgeService` 集成测试，以及 **匿名只读** Bitbucket 公共 API 探针；**没有使用任何真实 Bitbucket 凭据，也没有在真实账号上执行写操作**（无凭据）。
 
 ---
 
@@ -16,7 +18,7 @@
 - **实现范围**：全部必需方法 + 可选 `fetchChecks`、`readDescription`、`snapshotBatchSize`；`markReady` 与 `merge` 在 mock 上验证。`readActivity`、review 读写、`commits`/`compare`/`mergeBase`、viewed、自动合并、reviewer 请求、分支更新等**未实现**（§2.2 全表）。
 - **Bitbucket 特别坑**：PR 响应里的 `source.commit.hash` 是 **12 位缩写**，必须 `GET /repositories/{workspace}/{repo}/commit/{short}` 解析成完整 SHA；PR 没有 `mergeable` 字段，改用 `GET …/mergeability/checks`；diff/diffstat 由 PR 的 `links.diff` / `links.diffstat`（钉住 head/base）读取。
 - **匿名真实只读冒烟（2026-12-18）**：用本 provider 无 token 读取公共仓库 `atlassian/aws-code-deploy` 的 PR #55 成功——merged 快照（head 解析、1 条 SUCCESSFUL commit status、reviewers、diffstat 6/2）、`diff`、`fileText('bitbucket-pipelines.yml')`、`readDescription` 全部正常。**未做任何真实写操作。**
-- **测试**：**58/58 通过**（7 个 suite）；mock 只访问 `127.0.0.1`；含 8 项真实 DSH `ForgeService` + Cordis 集成测试（`test/plugin.test.mjs`）。无凭据、无真实网络、无真实 `~/.dsh` 改动。
+- **测试**：**58/58 通过**（7 个 suite；2026-12-18 在 DSH `0.3.0-rc.4` checkout 上复跑）；mock 只访问 `127.0.0.1`；含 8 项真实 DSH `ForgeService` + Cordis 集成测试（`test/plugin.test.mjs`）。无凭据、无真实网络、无真实 `~/.dsh` 改动。
 - **未验证**：任何真实 Bitbucket 账号上的读/写；API token/Basic 鉴权；draft PUT 的真实响应；merge queue/202 异步路径；DSH Web UI 面板渲染；真实 profile 安装（本会话未做隔离 `DSH_HOME` 冒烟）。
 
 ---
@@ -25,7 +27,7 @@
 
 ### 1.1 官方 `ForgeProvider` 契约
 
-来源：`/home/yy/deepseek-harness/packages/experimental/forge/src/types.ts`（checkout 版本 `0.3.0-rc.3`）与 npm `@deepseek-ai/dsh-experimental-forge@0.3.0-rc.4` 的 `package/src/types.ts`。两者的 `diff` 为空。
+来源：`/home/yy/deepseek-harness/packages/experimental/forge/src/types.ts`（2026-12-18 复核时 checkout 为 `0.3.0-rc.4` `9e7a095561`；最初研究基线为 `0.3.0-rc.3` `d87fa15ef2`）与 npm `@deepseek-ai/dsh-experimental-forge@0.3.0-rc.4` 的 `package/src/types.ts`。rc.3 与 rc.4 的 `types.ts`、`keys.ts` `diff` 为空。
 
 必需方法：
 
@@ -77,8 +79,8 @@
 
 | 项目 | 版本/星标（2026-12-18） | 是否 Bitbucket ForgeProvider | 备注 / URL |
 |---|---|---|---|
-| `dsh-forge-bitbucket`（npm） | —（**404**） | — | 本包；未发布，[registry 查询](https://registry.npmjs.org/dsh-forge-bitbucket) |
-| 官方 DSH forge | `@deepseek-ai/dsh-experimental-forge@0.3.0-rc.4`（core）；checkout 中 `forge-github`、`forge-gitlab` 为 `0.3.0-rc.3` | **否**（无 Bitbucket） | `packages/experimental/forge`、`forge-github`、`forge-gitlab`、`forge-bundle`、`forge-session`；[npm core](https://www.npmjs.com/package/@deepseek-ai/dsh-experimental-forge) |
+| `dsh-forge-bitbucket`（npm） | —（**404**，2026-12-19 发布前） | — | 本包；0.1.1 由 2026-12-18-rc4 发布流程首发（首版 token bootstrap；后续 OIDC），[registry 查询](https://registry.npmjs.org/dsh-forge-bitbucket) |
+| 官方 DSH forge | `@deepseek-ai/dsh-experimental-forge@0.3.0-rc.4`（core）；checkout 中 `forge-github`、`forge-gitlab` 为 `0.3.0-rc.4`（rc.3→rc.4 仅版本号变化） | **否**（无 Bitbucket） | `packages/experimental/forge`、`forge-github`、`forge-gitlab`、`forge-bundle`、`forge-session`；[npm core](https://www.npmjs.com/package/@deepseek-ai/dsh-experimental-forge) |
 | OMSociety/dsh-git-forge | ★9（更新 2026-12-14） | **否**（凭据/推送管理，账号库支持 Bitbucket host） | [GitHub](https://github.com/OMSociety/dsh-git-forge) |
 | `dsh-git-credentials` | 0.7.0 | **否**（加密保存 GitLab/GitHub/Gitee/Gitea/Bitbucket token 的 DSH 插件） | [npm](https://www.npmjs.com/package/dsh-git-credentials)；[repo](https://github.com/revive/dsh-git-credentials) |
 | `@dsh-git/bitbucket` | 0.1.2 | **否**（gitPlatform 的 Bitbucket Cloud REST 2.0 适配器，不是 `ctx.forge` provider） | [npm](https://www.npmjs.com/package/@dsh-git/bitbucket) |
@@ -104,7 +106,7 @@
 
 ```text
 dsh-forge-bitbucket/
-├── package.json                 # 0.1.0，type=module，MIT，engines.dsh >=0.3.0-rc.3 <0.4.0
+├── package.json                 # 0.1.1，type=module，MIT，engines.dsh >=0.3.0-rc.3 <0.4.0
 ├── cordis.patch.yml             # bundle patch：id forge-bitbucket，name dsh-forge-bitbucket
 ├── cordis.forge-registry.patch.yml  # 无官方 forge bundle 时的可选注册表 overlay
 ├── locale/{en,zh}.json
@@ -127,6 +129,7 @@ dsh-forge-bitbucket/
 │   ├── actions.test.mjs         # markReady/merge/auth/config/脱敏/abort
 │   ├── plugin.test.mjs          # 真实 DSH ForgeService + Cordis 集成
 │   └── dsh-host.mjs             # 定位本地 DSH checkout（DSH_ROOT 可覆盖）
+├── CHANGELOG.md
 ├── README.md
 ├── PUBLISHING.md
 └── LICENSE
@@ -277,9 +280,9 @@ dsh --profile <profile> --patch /abs/path/dsh-forge-bitbucket/cordis.forge-regis
 # 也可在 Plugins 页面选择 Add plugin 安装本地目录
 ```
 
-**GitHub tarball（lead 创建并推送仓库后）**
+**GitHub tarball（`PerryLink/dsh-forge-bitbucket` 仓库已存在；`v0.1.1` tag 由发布流程推送）**
 
-本仓库尚未创建远端。远端建立后，可用 GitHub tarball 安装或作为依赖：
+可用 GitHub tarball 安装或作为依赖：
 
 ```bash
 # 下载/解压后按本地目录安装
@@ -289,9 +292,9 @@ dsh plugin --profile <profile> add /abs/path/to/dsh-forge-bitbucket
 npm install https://github.com/PerryLink/dsh-forge-bitbucket/archive/refs/heads/main.tar.gz
 ```
 
-**npm（未来）**
+**npm（首发）**
 
-尚未发布；`npm view dsh-forge-bitbucket` 当前返回 404。发布后按 DSH 插件安装流程安装 `dsh-forge-bitbucket`；本会话未发布、未验证安装命令对该包名的解析。
+**0.1.1 由 2026-12-18-rc4 发布流程首发到 npm**（首版采用 token bootstrap（有效 `NPM_TOKEN`）；后续版本走 OIDC Trusted Publishing：需在 npm 包设置配置 trusted publisher: repo=PerryLink/dsh-forge-bitbucket, workflow=release.yml, environment 空, permission=publish；本仓当前缺 `release.yml`，后续 OIDC 前需先补）。2026-12-19 发布前 `npm view dsh-forge-bitbucket` 返回 404；发布后按 DSH 插件安装流程安装 `dsh-forge-bitbucket`（本次发布前未验证安装命令对该包名的解析）。
 
 `package.json` 的 `dsh.bundle.patch` 指向 `cordis.patch.yml`：
 
@@ -420,14 +423,14 @@ await ctx.plugin(ForgeBitbucket, {
 
 ### 4.1 运行
 
-零依赖，无需 `npm install`；本机 Node **v24.22.3**，DSH checkout 为 **0.3.0-rc.3**（`/home/yy/deepseek-harness`）：
+零依赖，无需 `npm install`；本机 Node **v24.22.3**，DSH checkout 为 **0.3.0-rc.4**（`/home/yy/deepseek-harness`，`9e7a095561`；早前 rc.3 基线为 `d87fa15ef2`）：
 
 ```bash
-cd /mnt/d/Projects/dsh/_work/dsh-forge-bitbucket
+cd /mnt/d/Projects/dsh/plugins/dsh-forge-bitbucket
 npm test
 ```
 
-结果（2026-12-18）：
+结果（2026-12-18，DSH checkout `0.3.0-rc.4`）：
 
 ```text
 ℹ tests 58
@@ -435,6 +438,8 @@ npm test
 ℹ pass 58
 ℹ fail 0
 ```
+
+按 strict 与 `includePrerelease: true` 两种 semver 规则实测 `engines.dsh: >=0.3.0-rc.3 <0.4.0` 均接受 `0.3.0-rc.4` / `0.3.0-rc.3`，拒绝 `0.4.0-0`。
 
 单独跑：
 
@@ -494,21 +499,21 @@ node --test test/plugin.test.mjs          # 需要本地 DSH checkout；DSH_ROOT
 - Bitbucket Data Center（Server）不支持；仅 Bitbucket Cloud。`hosts` 的额外主机只是 URL 归属，API 仍为全局 `api.bitbucket.org`（除非 `apiBaseUrl`）。
 - 未实现的可选能力见 §2.2（`readActivity`、comments、reviews、state changes、auto merge、commits/compare/mergeBase、viewed marks、checks rerun、review requests、branch update、viewer lists、briefs）。
 - 未实现重试/退避；429 由 DSH 轮询节奏处理。未精确测配额。
-- 包未发布 npm、未创建远端、未写发布证据文件；§1 的 API 事实来自官方 Swagger/文档与匿名只读探测，不是真实账号集成证据。
+- 0.1.1 由 2026-12-18-rc4 发布流程首发到 npm（首版 token bootstrap；后续 OIDC Trusted Publishing 需配置 trusted publisher: repo=PerryLink/dsh-forge-bitbucket, workflow=release.yml, environment 空, permission=publish；本仓当前缺 `release.yml`）；未写发布证据文件；§1 的 API 事实来自官方 Swagger/文档与匿名只读探测，不是真实账号集成证据。
 
 ---
 
 ## 6. 复跑与文件索引
 
 ```bash
-cd /mnt/d/Projects/dsh/_work/dsh-forge-bitbucket
+cd /mnt/d/Projects/dsh/plugins/dsh-forge-bitbucket
 npm test                                    # 58 tests
 DSH_ROOT=/path/to/deepseek-harness npm test # 指定其他 checkout
 ```
 
 - 实现入口：`src/index.js`；provider：`src/provider.js`；HTTP：`src/http.js`；映射：`src/mapping.js`。
 - 测试入口：`test/*.test.mjs`；mock：`test/mock-bitbucket.mjs`；fixtures：`test/fixtures.mjs`。
-- 本地未创建远端；git 初始化与首个 commit 见交付报告（不 push/tag/publish）。
+- git 历史见 `git log`；发布由主代理 2026-12-18-rc4 流程执行（推 main/tag + npm 首发，后续 OIDC），本开发子代理不 push/tag/publish。
 
 ---
 
@@ -516,7 +521,7 @@ DSH_ROOT=/path/to/deepseek-harness npm test # 指定其他 checkout
 
 **DSH 契约与参考**
 
-- DSH checkout：`/home/yy/deepseek-harness/packages/experimental/forge/src/types.ts`（0.3.0-rc.3）；`packages/experimental/forge-github`、`forge-gitlab`（实现参考）。
+- DSH checkout：`/home/yy/deepseek-harness/packages/experimental/forge/src/types.ts`（2026-12-18 复核时 0.3.0-rc.4 `9e7a095561`；最初研究基线 0.3.0-rc.3 `d87fa15ef2`）；`packages/experimental/forge-github`、`forge-gitlab`（实现参考）。
 - npm tarball：`@deepseek-ai/dsh-experimental-forge@0.3.0-rc.4`（`package/src/types.ts`；与 rc.3 diff 为空）。
 - 同工作区参考：`/mnt/d/Projects/dsh/_work/dsh-forge-gitee`（只读）。
 
@@ -536,7 +541,7 @@ DSH_ROOT=/path/to/deepseek-harness npm test # 指定其他 checkout
 
 **市场抽样**
 
-- npm：[`dsh-forge-bitbucket`（404）](https://registry.npmjs.org/dsh-forge-bitbucket)、[`dsh-git-credentials`](https://www.npmjs.com/package/dsh-git-credentials)、[`@dsh-git/bitbucket`](https://www.npmjs.com/package/@dsh-git/bitbucket)、[`@dungsil/dsh-plugin-forge-gitea`](https://www.npmjs.com/package/@dungsil/dsh-plugin-forge-gitea)、[`dsh-forge-gitcode`](https://www.npmjs.com/package/dsh-forge-gitcode)、[`dsh-forge-gitlab`](https://www.npmjs.com/package/dsh-forge-gitlab)、[`@deepseek-ai/dsh-experimental-forge`](https://www.npmjs.com/package/@deepseek-ai/dsh-experimental-forge)
+- npm：[`dsh-forge-bitbucket`（2026-12-19 发布前 404）](https://registry.npmjs.org/dsh-forge-bitbucket)、[`dsh-git-credentials`](https://www.npmjs.com/package/dsh-git-credentials)、[`@dsh-git/bitbucket`](https://www.npmjs.com/package/@dsh-git/bitbucket)、[`@dungsil/dsh-plugin-forge-gitea`](https://www.npmjs.com/package/@dungsil/dsh-plugin-forge-gitea)、[`dsh-forge-gitcode`](https://www.npmjs.com/package/dsh-forge-gitcode)、[`dsh-forge-gitlab`](https://www.npmjs.com/package/dsh-forge-gitlab)、[`@deepseek-ai/dsh-experimental-forge`](https://www.npmjs.com/package/@deepseek-ai/dsh-experimental-forge)
 - GitHub：[OMSociety/dsh-git-forge](https://github.com/OMSociety/dsh-git-forge)（★9，2026-12-18）、[maxmilian/dsh-forge](https://github.com/maxmilian/dsh-forge)（★4）、[dungsil/dsh-plugins](https://github.com/dungsil/dsh-plugins)、[futuretea/dsh-forge-gitlab](https://github.com/futuretea/dsh-forge-gitlab)
 
 > 文中星标/版本为 2026-12-18 抽样时点值；会随时间变化。市场结论是“抽样未见现成 Bitbucket ForgeProvider”，不是全量不存在证明。

@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to `dsh-forge-bitbucket` are documented here.
+
+## 0.1.1 — 2026-12-18
+
+- **DeepSeek Harness `0.3.0-rc.4` compatibility:** re-verified `npm test` (58/58, 7 suites, including 8 real `ForgeService` + Cordis integration tests) against the local DSH `dsh-v0.3.0-rc.4` checkout (`9e7a095561`); the `rc.3` → `rc.4` `forge` contract files (`types.ts`, `keys.ts`) are identical.
+- `engines.dsh` remains `>=0.3.0-rc.3 <0.4.0`, which admits `0.3.0-rc.4` and `0.3.0-rc.3` under both strict semver and `includePrerelease: true`; README records the 2026-12-18 verification stamp and rc.4 checkout baseline.
+- Version carriers synced to `0.1.1` (package metadata, `User-Agent`, README); this changelog ships in the package. `PUBLISHING.md` now records that `release.yml` is not present in this repository yet. No runtime/API behavior change.
+- **Release:** `0.1.1` is first-published to npm by the 2026-12-18-rc4 release flow. The first release uses token bootstrap (a valid `NPM_TOKEN`, never stored in the repository); later releases use npm OIDC Trusted Publishing after configuring the trusted publisher on npmjs.com (repo `PerryLink/dsh-forge-bitbucket`, workflow `release.yml`, environment empty, permission publish). This repository currently has no `.github/workflows/release.yml`; add it before relying on OIDC auto-publish.
+
+## 0.1.0 — 2026-12-18
+
+- Initial release: Bitbucket Cloud (`bitbucket.org`) `ForgeProvider` library + Cordis plugin wrapper for the DSH 0.3.x forge registry. Implements all required methods plus optional `fetchChecks`, `readDescription` and `snapshotBatchSize`, with `markReady`/`merge` writes, loopback mock tests, and real DSH `ForgeService` integration tests. Zero runtime dependencies; `engines.dsh: >=0.3.0-rc.3 <0.4.0`.
