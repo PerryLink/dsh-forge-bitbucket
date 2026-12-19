@@ -2,6 +2,10 @@
 
 All notable changes to `dsh-forge-bitbucket` are documented here.
 
+## 0.1.2 — 2026-12-18
+
+- **发布通道补齐**：新增 `.github/workflows/release.yml`（tag `v*` 触发 → `npm test` verify → 当前版本是否已在 npm 的 guard → 需要时 OIDC `npm publish --access public --provenance`）；`0.1.2` 由 2026-12-18-rc4 后续流程 token bootstrap 首发；无功能/依赖改动，rc.4 兼容性沿用 0.1.1 验证。
+
 ## 0.1.1 — 2026-12-18
 
 - **DeepSeek Harness `0.3.0-rc.4` compatibility:** re-verified `npm test` (58/58, 7 suites, including 8 real `ForgeService` + Cordis integration tests) against the local DSH `dsh-v0.3.0-rc.4` checkout (`9e7a095561`); the `rc.3` → `rc.4` `forge` contract files (`types.ts`, `keys.ts`) are identical.
