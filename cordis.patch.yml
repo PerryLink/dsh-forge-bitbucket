@@ -11,7 +11,7 @@
 # ids, so a profile that already enables the official forge bundle would fail
 # to compose.
 - insert:
-    - id: forge-bitbucket
+    - id: perrylink-forge-bitbucket
       name: dsh-forge-bitbucket
       config:
         hosts:
