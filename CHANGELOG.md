@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 0.1.4 - 2026-12-21
+
+- Maintenance release: sync the latest repository state, metadata and documentation.
+
 All notable changes to `dsh-forge-bitbucket` are documented here.
 
 ## 0.1.3 - 2026-12-19
