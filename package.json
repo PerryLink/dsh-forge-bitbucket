@@ -25,7 +25,9 @@
     "cordis.forge-registry.patch.yml",
     "icon.svg",
     "CHANGELOG.md",
+    "docs/*.md",
     "README.md",
+    "README-zh.md",
     "LICENSE"
   ],
   "engines": {
