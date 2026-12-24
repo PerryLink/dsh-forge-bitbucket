@@ -50,7 +50,7 @@ async function mountPlugin(config = {}) {
 
 describe('real DSH ForgeService integration (0.3.0-rc.3/rc.4)', { skip: skipReason }, () => {
   it('loads the checkout forge registry at 0.3.0-rc.3 or rc.4', () => {
-    assert.match(dshForgeVersion ?? '', /^0\.3\.0-rc\.[34]$/)
+    assert.match(dshForgeVersion ?? '', /^0\.4\.0-alpha\.1$/)
   })
 
   it('registers through Cordis, describes the family, and maps remotes, URLs, and keys', async () => {

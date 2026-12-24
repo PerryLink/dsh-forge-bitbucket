@@ -1,6 +1,6 @@
 {
   "name": "dsh-forge-bitbucket",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Bitbucket Cloud provider for the DeepSeek Harness experimental forge registry, reading pull requests through the Bitbucket Cloud REST API 2.0.",
   "type": "module",
   "private": false,
@@ -31,7 +31,7 @@
     "LICENSE"
   ],
   "engines": {
-    "dsh": ">=0.3.0-rc.4 <0.4.0-0",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0",
     "node": ">=24.9.0 <25"
   },
   "dsh": {

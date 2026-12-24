@@ -1,4 +1,4 @@
-/** Locate a local DSH 0.3.0-rc.3/rc.4 checkout for the real `ForgeService` integration test. */
+/** Locate a local DSH 0.4.0-alpha.1 checkout for the real `ForgeService` integration test. */
 
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
