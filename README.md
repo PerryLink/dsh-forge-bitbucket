@@ -7,7 +7,7 @@ English | [简体中文](README-zh.md)
 **Bitbucket Cloud (`bitbucket.org`, REST API 2.0) forge provider for DeepSeek Harness 0.3.x — registers into `ctx.forge` with commit-SHA resolution, mergeability checks, diffstat, and async merge polling.**
 
 <!-- automd:compat -->
-DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · MIT · Zero runtime dependencies
+DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero runtime dependencies
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -108,6 +108,6 @@ Only local mock tests (58/58), real DSH `ForgeService` integration tests, and an
 npm test
 ```
 
-Licensed under the [MIT](LICENSE) License.
+Licensed under the [Apache-2.0](LICENSE) License.
 
 <!-- automd:footer -->

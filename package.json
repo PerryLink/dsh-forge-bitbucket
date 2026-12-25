@@ -4,7 +4,7 @@
   "description": "Bitbucket Cloud provider for the DeepSeek Harness experimental forge registry, reading pull requests through the Bitbucket Cloud REST API 2.0.",
   "type": "module",
   "private": false,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "PerryLink",
   "main": "./src/index.js",
   "exports": {
