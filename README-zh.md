@@ -7,7 +7,7 @@
 **面向 DeepSeek Harness 0.3.x 的 Bitbucket Cloud（`bitbucket.org`，REST API 2.0）Forge 提供器——注册到 `ctx.forge`，内置短 SHA 补全、合并就绪检查与 `202` 异步合并轮询。**
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · MIT · 零运行时依赖
+DSH `>=0.3.0-rc.4 <0.5.0-0` · Node `>=24.9.0 <25` · MIT · 零运行时依赖
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -77,7 +77,7 @@ export BITBUCKET_TOKEN="your-bitbucket-access-token"
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.4.0-0`
+- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
 - **运行时依赖**：零依赖
 - **目标托管平台**：Bitbucket Cloud（`bitbucket.org`，REST API 2.0）
