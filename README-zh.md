@@ -31,10 +31,13 @@ dsh plugin --profile <name> add dsh-forge-bitbucket
 导出 Bitbucket Cloud 访问令牌（默认 `authMode: 'bearer'`）：
 
 ```bash
+# macOS / Linux
 export BITBUCKET_TOKEN="your-bitbucket-access-token"
+# Windows PowerShell
+$env:BITBUCKET_TOKEN = "your-bitbucket-access-token"
 ```
 
-也可切换为 `authMode: 'basic'`，配合 Atlassian 账号邮箱（`BITBUCKET_EMAIL`）与带权限范围的 API Token 使用（传统 App Password 已退役，不再支持）。完整 Cordis 配置见 [docs/configuration.md](docs/configuration.md)。
+重启对应 profile 后，在 Bitbucket 仓库会话中直接试一句：`查看当前分支 PR 的状态和可合并性检查结果`。也可切换为 `authMode: 'basic'`，配合 Atlassian 账号邮箱（`BITBUCKET_EMAIL`）与带权限范围的 API Token 使用（传统 App Password 已退役，不再支持）。完整 Cordis 配置见 [docs/configuration.md](docs/configuration.md)。
 
 ## 核心能力
 

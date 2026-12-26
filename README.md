@@ -31,10 +31,13 @@ dsh plugin --profile <name> add dsh-forge-bitbucket
 Export a Bitbucket Cloud access token (default `authMode: 'bearer'`):
 
 ```bash
+# macOS / Linux
 export BITBUCKET_TOKEN="your-bitbucket-access-token"
+# Windows PowerShell
+$env:BITBUCKET_TOKEN = "your-bitbucket-access-token"
 ```
 
-Alternatively, configure `authMode: 'basic'` with your Atlassian account email (`BITBUCKET_EMAIL`) and a scoped Bitbucket API token (legacy Bitbucket app passwords are retired and unsupported). Full Cordis configuration examples are in [docs/configuration.md](docs/configuration.md).
+Restart your profile and try in a Bitbucket-backed repo: `Check the open pull request status and mergeability checks for this branch`. Alternatively, configure `authMode: 'basic'` with your Atlassian account email (`BITBUCKET_EMAIL`) and a scoped Bitbucket API token (legacy Bitbucket app passwords are retired and unsupported). Full Cordis configuration examples are in [docs/configuration.md](docs/configuration.md).
 
 ## Core Capabilities
 
