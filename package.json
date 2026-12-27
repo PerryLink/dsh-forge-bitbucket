@@ -28,7 +28,8 @@
     "docs/*.md",
     "README.md",
     "README-zh.md",
-    "LICENSE"
+    "LICENSE",
+    "README-en.md"
   ],
   "engines": {
     "dsh": ">=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0",
@@ -38,7 +39,10 @@
     "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
-    }
+    },
+    "capabilities": [
+      "tools:register"
+    ]
   },
   "scripts": {
     "test": "node --test test/*.test.mjs"
@@ -58,6 +62,7 @@
     "forge",
     "bitbucket",
     "bitbucket-cloud",
-    "pull-request"
+    "pull-request",
+    "perrylink"
   ]
 }
