@@ -1,15 +1,13 @@
 # dsh-forge-bitbucket
 
-[简体中文](README.md) · [English](README-en.md)
-
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
 
 English | [简体中文](README-zh.md)
 
-**Bitbucket Cloud (`bitbucket.org`, REST API 2.0) forge provider for DeepSeek Harness 0.3.x — registers into `ctx.forge` with commit-SHA resolution, mergeability checks, diffstat, and async merge polling.**
+**Bitbucket Cloud (`bitbucket.org`, REST API 2.0) forge provider for DeepSeek Harness 0.4.x — registers into `ctx.forge` with commit-SHA resolution, mergeability checks, diffstat, and async merge polling.**
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Zero runtime dependencies
+DSH `>=0.4.0-rc.1 <0.5.0-0` (`0.4.1-alpha.1` PTC default mode compatible) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime dependencies
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -17,13 +15,13 @@ DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 ·
 <!-- /automd:npm-downloads -->
 
 
-### 装完后第一句试试
+### Try This First
 
-> 使用 dsh-forge-bitbucket 对当前工作区执行一次快速检查并输出结构化摘要。
+> Check the open pull request status, `mergeability/checks`, and diffstat for the current Bitbucket Cloud branch.
 
 ## Overview
 
-`dsh-forge-bitbucket` implements the DeepSeek Harness (DSH) 0.3.x `ForgeProvider` contract for Bitbucket Cloud (`bitbucket.org`, `https://api.bitbucket.org/2.0`). It ships as a zero-dependency provider library and Cordis plugin bundle so DSH workflows backed by `ctx.forge` can read and manage Bitbucket Cloud pull requests seamlessly.
+`dsh-forge-bitbucket` implements the DeepSeek Harness (DSH) 0.4.x `ForgeProvider` contract for Bitbucket Cloud (`bitbucket.org`, `https://api.bitbucket.org/2.0`). It ships as a zero-dependency provider library and Cordis plugin bundle so DSH workflows backed by `ctx.forge` can read and manage Bitbucket Cloud pull requests seamlessly.
 
 The provider handles Bitbucket Cloud-specific API details transparently, including expanding 12-character abbreviated commit hashes into full SHAs with an LRU cache, querying `mergeability/checks`, mapping commit statuses into `fetchChecks`, following pinned `links.diff` and `links.diffstat` endpoints, and polling HTTP `202` asynchronous merge tasks.
 
@@ -87,8 +85,8 @@ Configure via `cordis.patch.yml` and environment variables; see [docs/configurat
 
 ## Compatibility
 
-- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**: `>=24.9.0 <25 || >=26.13.1`
+- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0` (compatible with `0.4.1-alpha.1` PTC default mode)
+- **Node.js**: `^24.22.3 || >=26.13.1`
 - **Runtime dependencies**: Zero
 - **Target forge**: Bitbucket Cloud (`bitbucket.org`, REST API 2.0)
 
@@ -125,3 +123,4 @@ Licensed under the [Apache-2.0](LICENSE) License.
 ### 从 DSH Desktop 市场安装
 
 所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
+<!-- /automd:footer -->

@@ -209,7 +209,18 @@ export class BitbucketClient {
     }
 
     const timeoutSignal = AbortSignal.timeout(this.#timeoutMs)
-    const combined = signal === undefined ? timeoutSignal : AbortSignal.any([signal, timeoutSignal])
+    const scoped = signal === undefined ? undefined : new AbortController()
+    const onCallerAbort = scoped ? () => scoped.abort(signal.reason) : undefined
+    const onTimeoutAbort = scoped ? () => scoped.abort(timeoutSignal.reason) : undefined
+    if (scoped && onCallerAbort && onTimeoutAbort) {
+      if (signal.aborted) scoped.abort(signal.reason)
+      else if (timeoutSignal.aborted) scoped.abort(timeoutSignal.reason)
+      else {
+        signal.addEventListener('abort', onCallerAbort, { once: true })
+        timeoutSignal.addEventListener('abort', onTimeoutAbort, { once: true })
+      }
+    }
+    const combined = scoped ? scoped.signal : timeoutSignal
     let response
     let text
     try {
@@ -222,6 +233,9 @@ export class BitbucketClient {
       }
       const cause = sanitizeDiagnostic(error?.cause?.message ?? error?.message ?? String(error), this.#secrets())
       throw new BitbucketHttpError(`Bitbucket request failed: ${cause || 'network error'}`, { kind: 'network', ambiguous: true })
+    } finally {
+      if (onCallerAbort) signal.removeEventListener('abort', onCallerAbort)
+      if (onTimeoutAbort) timeoutSignal.removeEventListener('abort', onTimeoutAbort)
     }
 
     const bytes = Buffer.byteLength(text, 'utf8')
