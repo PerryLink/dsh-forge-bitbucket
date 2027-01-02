@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Bitbucket Cloud change requests",
-    "description": "Read Bitbucket Cloud pull requests for the forge registry through Bitbucket REST API 2.0: status, commit statuses, diffs, files, and descriptions."
+    "description": "Read Bitbucket Cloud pull requests for the forge registry through Bitbucket REST API 2.0: status, commit statuses, diffs, files, and descriptions.",
+    "detail": "Zero-dependency Bitbucket Cloud (bitbucket.org, REST API 2.0) ctx.forge provider for DSH 0.4.x. Expands 12-character commit hashes into full 40-character SHAs with an LRU cache, evaluates mergeability/checks, follows pinned diff/diffstat links, and polls HTTP 202 async merges using modern bearer or basic API-token auth."
   }
 }

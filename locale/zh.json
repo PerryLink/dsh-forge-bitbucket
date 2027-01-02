@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Bitbucket Cloud 变更请求",
-    "description": "通过 Bitbucket REST API 2.0 为 forge 注册表读取 Bitbucket Cloud 拉取请求：状态、提交状态检查、差异、文件与描述。"
+    "description": "通过 Bitbucket REST API 2.0 为 forge 注册表读取 Bitbucket Cloud 拉取请求：状态、提交状态检查、差异、文件与描述。",
+    "detail": "面向 DSH 0.4.x 的 Bitbucket Cloud（bitbucket.org，REST API 2.0）ctx.forge 适配器（零运行时依赖）。自动将 12 位短哈希扩展为完整 40 位 SHA 并通过 LRU 缓存，支持 mergeability/checks、差异统计与 HTTP 202 异步合并轮询；支持 bearer 与 basic 现代鉴权，拒绝已退役旧版 App Password。"
   }
 }

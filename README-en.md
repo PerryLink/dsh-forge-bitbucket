@@ -1,66 +1,66 @@
+<div align="center">
+
 # dsh-forge-bitbucket
 
-[![npm version](https://img.shields.io/npm/v/dsh-forge-bitbucket?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-forge-bitbucket)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![dshfind downloads](https://dshfind.com/api/badge/PerryLink/dsh-forge-bitbucket?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-forge-bitbucket?ref=badge)
+**Bitbucket Cloud (bitbucket.org, REST API 2.0) Forge Provider Plugin for DSH 0.4.x**
 
-[简体中文](README.md) · [English](README-en.md)
+DSH 0.4.x · v0.1.7 · Forge Provider · Zero Runtime Dependencies
 
-**Bitbucket Cloud provider for the DeepSeek Harness experimental forge registry, reading pull requests through the Bitbucket Cloud REST API 2.0.**
+[简体中文](README.md) · **English** · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
-<!-- automd:compat -->
-> Compatibility: DSH `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · License `Apache-2.0`
-<!-- /automd:compat -->
+</div>
 
-> Community plugin maintained by PerryLink (not affiliated with DeepSeek).
+`dsh-forge-bitbucket` (Cordis ID: `perrylink-forge-bitbucket`) implements the DeepSeek Harness (DSH) 0.4.x `ForgeProvider` contract for Bitbucket Cloud (`bitbucket.org`, REST API 2.0). It transparently resolves 12-character abbreviated commit hashes into full 40-character SHAs via an LRU cache, evaluates `mergeability/checks`, follows pinned diff endpoints, and polls HTTP `202` async merge tasks.
 
-## Quick Start
+## Core Capabilities
 
-1. Install in your DSH profile:
+- **Full Required `ForgeProvider` Contract**: Implements `repositoryFromRemote`, `changeRequestFromUrl`, `changeRequestUrl`, `fetch`, `findByHead`, `readiness`, `markReady`, `merge`, `diff`, `fileText`, and `fileUrl`.
+- **Checks & Description Extensions**: Implements `fetchChecks` (mapped from commit statuses), `readDescription`, and `snapshotBatchSize`.
+- **Bitbucket Cloud Quirk Handling**: Expands 12-character commit hashes to full SHAs with an LRU cache, queries `mergeability/checks`, follows pinned `links.diff` / `links.diffstat` URLs, and polls `202 Accepted` async merges.
+- **Modern Auth Modes**: Supports `bearer` (`BITBUCKET_TOKEN`, default) and `basic` (`BITBUCKET_EMAIL` + scoped API token), rejecting retired legacy app passwords.
+
+## Integration Surface
+
+| Layer | Supported Methods | Purpose |
+| --- | --- | --- |
+| Remote & URL parsing | `repositoryFromRemote`, `changeRequestFromUrl`, `changeRequestUrl` | Normalize `bitbucket.org` remotes and PR links. |
+| PR reads & files | `fetch`, `findByHead`, `readiness`, `diff`, `fileText`, `fileUrl` | Query PR state, `mergeability/checks`, diffs, and file contents. |
+| PR writes | `markReady`, `merge` | Mark draft PRs ready and execute merges (with `202` async polling). |
+| Optional extensions | `fetchChecks`, `readDescription`, `snapshotBatchSize` | Surface commit statuses, PR descriptions, and batch sizes. |
+
+## Installation
+
+Requirements: DSH `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`, Node.js `^24.22.3 || >=26.13.1` (pure ESM, zero runtime dependencies).
 
 ```bash
 dsh plugin --profile <name> add dsh-forge-bitbucket
 ```
 
-2. Verify the plugin is mounted:
+Export `BITBUCKET_TOKEN` for default `bearer` auth, or configure `authMode: "basic"` with `BITBUCKET_EMAIL` and a scoped Atlassian API token.
 
-```bash
-# macOS / Linux
-dsh --profile <name> --dump-config | grep -A4 'perrylink-forge-bitbucket'
-# Windows PowerShell
-dsh --profile <name> --dump-config | Select-String 'perrylink-forge-bitbucket' -Context 0,4
-```
+## Configuration
 
-3. Uninstall anytime:
+| Key | Default | Description |
+| --- | --- | --- |
+| `hosts` | `["bitbucket.org"]` | Allowed Bitbucket Cloud hostnames. |
+| `tokenEnv` | `"BITBUCKET_TOKEN"` | Environment variable name holding the Bitbucket token. |
+| `authMode` | `"bearer"` | Auth transport mode: `"bearer"` or `"basic"`. |
+| `emailEnv` | `"BITBUCKET_EMAIL"` | Environment variable for Atlassian account email under `"basic"` mode. |
+| `apiBaseUrl` | `undefined` | Optional custom REST API base URL for testing or custom gateways. |
+| `timeoutMs` | `15000` | Per-request HTTP timeout in milliseconds. |
 
-```bash
-dsh plugin --profile <name> remove dsh-forge-bitbucket
-```
+See [docs/configuration.md](docs/configuration.md) for polling, cache, and pagination options.
 
-### Try this first after install
+## Security & Privacy
 
-> Use dsh-forge-bitbucket to run a quick dry-run check on my current workspace and summarize the results.
+- **Modern Credentials Only**: Retired legacy Bitbucket app passwords are unsupported; tokens never appear in URLs or logs.
+- **Pinned Diff Endpoints**: Only follows pinned `links.diff` and `links.diffstat` endpoints on trusted Bitbucket API hosts.
+- **Verification Boundary**: Local mock tests, real DSH `ForgeService` integration tests, and an anonymous read-only probe pass; authenticated live writes (`markReady`, `merge`) have not yet been verified on a live workspace—validate on a test repo first.
 
-### Install from DSH Desktop Marketplace
+## Documentation & License
 
-Browse all PerryLink plugins inside DSH Desktop: **Marketplace -> Sources -> Add Source -> paste** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **-> Select**. Installation still goes through npm identity verification and your confirmation.
-
-## Capabilities
-
-- **Declared Capabilities**: `tools:register`
-- **DSH 0.4.0-rc.1 Ready**: Uses Cordis 4.x lifecycle management, cancellation propagation, and strict schema validation.
-
-## Permissions & Security Boundary
-
-- **Declared Capabilities**: `tools:register`
-- **Local-First Execution**: Runs inside your local DeepSeek Harness runtime with zero telemetry sent to PerryLink.
-- **Compatibility**: DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`, Node.js `>=24.9.0 <25 || >=26.13.1`.
-
-## Development & License
-
-```bash
-pnpm install
-pnpm test
-```
-
-Released under the Apache-2.0 License.
+- Chinese Market Brief: [docs/MARKET-zh.md](docs/MARKET-zh.md)
+- English Market Brief: [docs/MARKET-en.md](docs/MARKET-en.md)
+- Screenshot Storyboard: [docs/SCREENSHOT-STORYBOARD.md](docs/SCREENSHOT-STORYBOARD.md)
+- Configuration & Ecosystem: [docs/configuration.md](docs/configuration.md) · [docs/family.md](docs/family.md)
+- License: Apache-2.0, see [LICENSE](LICENSE)

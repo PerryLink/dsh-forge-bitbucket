@@ -1,126 +1,66 @@
+<div align="center">
+
 # dsh-forge-bitbucket
 
-[![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
+**面向 DSH 0.4.x 的 Bitbucket Cloud（bitbucket.org，REST API 2.0）代码托管适配器**
 
-English | [简体中文](README-zh.md)
+DSH 0.4.x · v0.1.7 · Forge Provider · 零运行时依赖
 
-**Bitbucket Cloud (`bitbucket.org`, REST API 2.0) forge provider for DeepSeek Harness 0.4.x — registers into `ctx.forge` with commit-SHA resolution, mergeability checks, diffstat, and async merge polling.**
+**简体中文** · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
-<!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` (`0.4.1-alpha.1` PTC default mode compatible) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime dependencies
-<!-- /automd:compat -->
+</div>
 
-<!-- automd:npm-downloads -->
-> npm 累计下载量：**923**（2026-12-19 至 2026-12-21，[官方 API 核验](https://api.npmjs.org/downloads/point/2026-12-19:2026-12-21/dsh-forge-bitbucket)；npm 官方口径，含 CI/镜像/爬虫）
-<!-- /automd:npm-downloads -->
+`dsh-forge-bitbucket`（Cordis ID：`perrylink-forge-bitbucket`）为 DeepSeek Harness（DSH）0.4.x 的 `ctx.forge` 注册表实现 Bitbucket Cloud（`bitbucket.org`，REST API 2.0）适配器，透明处理 12 位短提交哈希自动补全为完整 40 位 SHA（LRU 缓存）、`mergeability/checks` 检查、受信任差异端点与 HTTP `202` 异步合并轮询。
 
+## 核心能力
 
-### Try This First
+- **完整 `ForgeProvider` 接口**：实现 `repositoryFromRemote`、`changeRequestFromUrl`、`changeRequestUrl`、`fetch`、`findByHead`、`readiness`、`markReady`、`merge`、`diff`、`fileText` 与 `fileUrl`。
+- **检查与描述扩展**：实现 `fetchChecks`（映射提交状态）、`readDescription` 与 `snapshotBatchSize`。
+- **Bitbucket Cloud 特性适配**：自动将 12 位短哈希解析为完整 SHA 并缓存，查询 `mergeability/checks`，仅跟随受信任的 `links.diff` / `links.diffstat` 链接，并自动轮询 `202 Accepted` 异步合并任务。
+- **现代凭据模式**：支持 `bearer`（默认 `BITBUCKET_TOKEN`）与 `basic`（`BITBUCKET_EMAIL` + 作用域 API Token），明确拒绝已退役的旧版 App Password。
 
-> Check the open pull request status, `mergeability/checks`, and diffstat for the current Bitbucket Cloud branch.
+## 集成能力一览
 
-## Overview
+| 集成层 | 支持方法 | 说明 |
+| --- | --- | --- |
+| 坐标解析 | `repositoryFromRemote`、`changeRequestFromUrl`、`changeRequestUrl` | 标准化 `bitbucket.org` 远程地址与 PR 链接。 |
+| 只读查询 | `fetch`、`findByHead`、`readiness`、`diff`、`fileText`、`fileUrl` | 查询 PR 状态、`mergeability/checks`、差异与文件内容。 |
+| 写入操作 | `markReady`、`merge` | 标记草稿 PR 就绪并执行合并（含 `202` 异步轮询）。 |
+| 可选扩展 | `fetchChecks`、`readDescription`、`snapshotBatchSize` | 提供提交状态检查、PR 描述与快照分批大小控制。 |
 
-`dsh-forge-bitbucket` implements the DeepSeek Harness (DSH) 0.4.x `ForgeProvider` contract for Bitbucket Cloud (`bitbucket.org`, `https://api.bitbucket.org/2.0`). It ships as a zero-dependency provider library and Cordis plugin bundle so DSH workflows backed by `ctx.forge` can read and manage Bitbucket Cloud pull requests seamlessly.
+## 安装
 
-The provider handles Bitbucket Cloud-specific API details transparently, including expanding 12-character abbreviated commit hashes into full SHAs with an LRU cache, querying `mergeability/checks`, mapping commit statuses into `fetchChecks`, following pinned `links.diff` and `links.diffstat` endpoints, and polling HTTP `202` asynchronous merge tasks.
-
-## Quick Start
-
-Install the package in your DeepSeek Harness workspace:
+环境要求：DSH `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`，Node.js `^24.22.3 || >=26.13.1`（纯 ESM，零运行时依赖）。
 
 ```bash
 dsh plugin --profile <name> add dsh-forge-bitbucket
 ```
 
-Export a Bitbucket Cloud access token (default `authMode: 'bearer'`):
+安装后在环境变量中导出 `BITBUCKET_TOKEN`（默认 `bearer` 模式）；若使用 `basic` 模式，请配置 Atlassian 账号邮箱环境变量 `BITBUCKET_EMAIL` 与作用域 API Token。
 
-```bash
-# macOS / Linux
-export BITBUCKET_TOKEN="your-bitbucket-access-token"
-# Windows PowerShell
-$env:BITBUCKET_TOKEN = "your-bitbucket-access-token"
-```
+## 配置说明
 
-Restart your profile and try in a Bitbucket-backed repo: `Check the open pull request status and mergeability checks for this branch`. Alternatively, configure `authMode: 'basic'` with your Atlassian account email (`BITBUCKET_EMAIL`) and a scoped Bitbucket API token (legacy Bitbucket app passwords are retired and unsupported). Full Cordis configuration examples are in [docs/configuration.md](docs/configuration.md).
-
-## Core Capabilities
-
-- **Full required `ForgeProvider` contract**: Implements `repositoryFromRemote`, `changeRequestFromUrl`, `changeRequestUrl`, `fetch`, `findByHead`, `readiness`, `markReady`, `merge`, `diff`, `fileText`, and `fileUrl`.
-- **Optional checks & description extensions**: Implements `fetchChecks` (mapped from Bitbucket commit statuses), `readDescription`, and `snapshotBatchSize`.
-- **Bitbucket Cloud quirk handling**: Expands 12-character short commit hashes to full SHAs with an LRU cache, evaluates PR readiness via `mergeability/checks`, follows pinned `links.diff` / `links.diffstat` URLs, and polls `202` async merge tasks to completion.
-- **Modern authentication modes**: Supports `bearer` (`BITBUCKET_TOKEN`, default) and `basic` (`BITBUCKET_EMAIL` + scoped API token), rejecting retired legacy app passwords.
-- **Zero runtime dependencies**: Relies solely on Node.js built-ins.
-
-## How It Works
-
-1. **Registration**: The Cordis plugin registers the Bitbucket Cloud provider into DSH's `ctx.forge` service.
-2. **Coordinate & SHA Normalization**: Remote URLs and PR links on `bitbucket.org` are parsed into `ForgeRepository` coordinates, while abbreviated 12-character commit hashes returned by Bitbucket APIs are resolved to full SHAs and cached in an LRU table.
-3. **API & Async Merge Execution**: Requests target `https://api.bitbucket.org/2.0` using Bearer or Basic auth; diffs follow pinned API links, and `202 Accepted` merge responses are polled until completion or timeout.
-
-## Commands, Tools & UI
-
-`dsh-forge-bitbucket` exposes no standalone slash commands or custom UI widgets; it plugs directly into DSH's `ctx.forge` registry for use by any Forge-aware command or plugin.
-
-| Integration Layer | Supported Methods | Purpose |
+| 键 | 默认值 | 说明 |
 | --- | --- | --- |
-| Remote & URL parsing | `repositoryFromRemote`, `changeRequestFromUrl`, `changeRequestUrl` | Normalize `bitbucket.org` remotes and PR links |
-| PR reads & files | `fetch`, `findByHead`, `readiness`, `diff`, `fileText`, `fileUrl` | Query PR state, `mergeability/checks`, diffs, and file contents |
-| PR writes | `markReady`, `merge` | Mark draft PRs ready and execute merges (with `202` async polling) |
-| Optional extensions | `fetchChecks`, `readDescription`, `snapshotBatchSize` | Surface commit statuses, PR descriptions, and batch sizes |
+| `hosts` | `["bitbucket.org"]` | 允许匹配的 Bitbucket Cloud 主机列表。 |
+| `tokenEnv` | `"BITBUCKET_TOKEN"` | 保存 Bitbucket 访问令牌的环境变量名。 |
+| `authMode` | `"bearer"` | 鉴权传输方式，可选 `"bearer"` 或 `"basic"`。 |
+| `emailEnv` | `"BITBUCKET_EMAIL"` | `basic` 模式下保存 Atlassian 邮箱的环境变量名。 |
+| `apiBaseUrl` | `undefined` | 可选自定义 REST API 基础地址（测试或网关场景）。 |
+| `timeoutMs` | `15000` | 单次 API 请求超时时间（毫秒）。 |
 
-## Configuration
+其余轮询、缓存与分页选项详见 [docs/configuration.md](docs/configuration.md)。
 
-Configure via `cordis.patch.yml` and environment variables; see [docs/configuration.md](docs/configuration.md) for full details:
+## 安全与隐私边界
 
-- `authMode`: `'bearer'` (default, uses `BITBUCKET_TOKEN`) or `'basic'` (uses `BITBUCKET_EMAIL` + scoped API token).
-- `tokenEnv` / `emailEnv`: Override default environment variable names for credentials.
-- Timeout, polling, and cache options: Configurable in `cordis.patch.yml` (see [docs/configuration.md](docs/configuration.md)).
+- **仅支持现代凭据**：拒绝已退役的旧版 Bitbucket App Password；令牌绝不写入 URL 或错误日志。
+- **固定差异端点校验**：仅跟随受信任 Bitbucket API 主机上的 `links.diff` 与 `links.diffstat`。
+- **验证边界**：本地 Mock HTTP 测试、真实 DSH `ForgeService` 集成测试与公开只读探测均已通过；认证后的在线写操作（`markReady`、`merge`）尚未在真实工作区验证，建议先在测试仓试跑。
 
-## Security Boundaries, Permissions & Known Limitations
+## 文档与许可证
 
-- **Modern credentials only**: Legacy Bitbucket app passwords are retired and unsupported; use Repository/Workspace Access Tokens (`bearer`) or Atlassian email + scoped API tokens (`basic`).
-- **Pinned diff links**: Only follows pinned `links.diff` and `links.diffstat` endpoints on trusted Bitbucket API hosts, keeping tokens out of logs and URLs.
-- **Verification boundary**: 58/58 automated tests pass against local mock servers and the real DSH `ForgeService`, plus an anonymous read-only probe succeeded against `atlassian/aws-code-deploy` PR #55. Authenticated live write operations (`markReady`, `merge`) have **not** yet been verified against a live Bitbucket Cloud workspace.
-
-## Compatibility
-
-- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0` (compatible with `0.4.1-alpha.1` PTC default mode)
-- **Node.js**: `^24.22.3 || >=26.13.1`
-- **Runtime dependencies**: Zero
-- **Target forge**: Bitbucket Cloud (`bitbucket.org`, REST API 2.0)
-
-## Extensions & Advanced Usage
-
-- **Direct library import**: Import the Bitbucket provider directly in custom Node.js tooling or Cordis plugins without loading the full bundle.
-- **High-throughput commit resolution**: Tune the built-in LRU cache and `snapshotBatchSize` when reviewing repositories with long commit histories.
-
-## FAQ
-
-**Can I use a legacy Bitbucket app password?**
-No. Legacy app passwords are retired and unsupported. Use `authMode: 'bearer'` with `BITBUCKET_TOKEN`, or `authMode: 'basic'` with `BITBUCKET_EMAIL` and a scoped Atlassian API token.
-
-**Why does `dsh-forge-bitbucket` resolve 12-character hashes?**
-Several Bitbucket Cloud REST 2.0 responses return abbreviated 12-character commit hashes, whereas DSH `ForgeService` expects full 40-character SHAs. The provider resolves and caches full SHAs automatically.
-
-**Have live write operations been tested?**
-Only local mock tests (58/58), real DSH `ForgeService` integration tests, and an anonymous read-only probe on `atlassian/aws-code-deploy` PR #55 have been run. Validate `markReady` and `merge` on a test repository before production use.
-
-## Ecosystem & Interoperability
-
-`dsh-forge-bitbucket` is part of the PerryLink Forge provider suite alongside `dsh-forge-azure` and `dsh-forge-gitee`, and interoperates with any DSH plugin built on `ctx.forge`. See [docs/family.md](docs/family.md) for the complete PerryLink plugin catalog.
-
-## Development & License
-
-```bash
-npm test
-```
-
-Licensed under the [Apache-2.0](LICENSE) License.
-
-<!-- automd:footer -->
-
-### 从 DSH Desktop 市场安装
-
-所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
-<!-- /automd:footer -->
+- 中文市场说明：[docs/MARKET-zh.md](docs/MARKET-zh.md)
+- English Market Brief: [docs/MARKET-en.md](docs/MARKET-en.md)
+- 截图分镜与采集规划：[docs/SCREENSHOT-STORYBOARD.md](docs/SCREENSHOT-STORYBOARD.md)
+- 详细配置与家族生态：[docs/configuration.md](docs/configuration.md) · [docs/family.md](docs/family.md)
+- 许可证：Apache-2.0，见 [LICENSE](LICENSE)
