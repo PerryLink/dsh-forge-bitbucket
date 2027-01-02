@@ -4,7 +4,7 @@
 
 **DSH 0.4.x के लिए Bitbucket Cloud (bitbucket.org, REST API 2.0) फ़ोर्ज प्रदाता प्लगइन**
 
-DSH 0.4.x · v0.1.7 · Forge Provider · शून्य रनटाइम निर्भरता
+DSH 0.4.x · v0.1.8 · Forge Provider · शून्य रनटाइम निर्भरता
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · **हिन्दी** · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 

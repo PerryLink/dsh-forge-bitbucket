@@ -4,7 +4,7 @@
 
 **DSH 0.4.x용 Bitbucket Cloud(bitbucket.org, REST API 2.0) Forge 공급자 플러그인**
 
-DSH 0.4.x · v0.1.7 · Forge Provider · 런타임 의존성 없음
+DSH 0.4.x · v0.1.8 · Forge Provider · 런타임 의존성 없음
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · **한국어** · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 

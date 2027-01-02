@@ -4,7 +4,7 @@
 
 **面向 DSH 0.4.x 的 Bitbucket Cloud（bitbucket.org，REST API 2.0）程式碼託管轉接器**
 
-DSH 0.4.x · v0.1.7 · Forge Provider · 零執行期依賴
+DSH 0.4.x · v0.1.8 · Forge Provider · 零執行期依賴
 
 [简体中文](README.md) · [English](README-en.md) · **繁體中文** · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
